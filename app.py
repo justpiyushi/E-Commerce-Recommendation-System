@@ -26,6 +26,8 @@ class Signup(db.Model):
     password = db.Column(db.String(100), nullable=False)
 
 # Define your model class for the 'signup' table
+
+
 class Signin(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(100), nullable=False)
@@ -54,7 +56,8 @@ def content_based_recommendations(train_data, item_name, top_n=10):
     tfidf_matrix_content = tfidf_vectorizer.fit_transform(train_data['Tags'])
 
     # Calculate cosine similarity between items based on descriptions
-    cosine_similarities_content = cosine_similarity(tfidf_matrix_content, tfidf_matrix_content)
+    cosine_similarities_content = cosine_similarity(
+        tfidf_matrix_content, tfidf_matrix_content)
 
     # Find the index of the item
     item_index = train_data[train_data['Name'] == item_name].index[0]
@@ -72,9 +75,12 @@ def content_based_recommendations(train_data, item_name, top_n=10):
     recommended_item_indices = [x[0] for x in top_similar_items]
 
     # Get the details of the top similar items
-    recommended_items_details = train_data.iloc[recommended_item_indices][['Name', 'ReviewCount', 'Brand', 'ImageURL', 'Rating']]
+    recommended_items_details = train_data.iloc[recommended_item_indices][[
+        'Name', 'ReviewCount', 'Brand', 'ImageURL', 'Rating']]
 
     return recommended_items_details
+
+
 # routes===============================================================================
 # List of predefined image URLs
 random_image_urls = [
@@ -92,29 +98,34 @@ random_image_urls = [
 @app.route("/")
 def index():
     # Create a list of random image URLs for each product
-    random_product_image_urls = [random.choice(random_image_urls) for _ in range(len(trending_products))]
+    random_product_image_urls = [random.choice(
+        random_image_urls) for _ in range(len(trending_products))]
     price = [40, 50, 60, 70, 100, 122, 106, 50, 30, 50]
-    return render_template('index.html',trending_products=trending_products.head(8),truncate = truncate,
+    return render_template('index.html', trending_products=trending_products.head(8), truncate=truncate,
                            random_product_image_urls=random_product_image_urls,
-                           random_price = random.choice(price))
+                           random_price=random.choice(price))
+
 
 @app.route("/main")
 def main():
     return render_template('main.html')
 
 # routes
+
 @app.route("/index")
 def indexredirect():
     # Create a list of random image URLs for each product
-    random_product_image_urls = [random.choice(random_image_urls) for _ in range(len(trending_products))]
+    random_product_image_urls = [random.choice(
+        random_image_urls) for _ in range(len(trending_products))]
     price = [40, 50, 60, 70, 100, 122, 106, 50, 30, 50]
     return render_template('index.html', trending_products=trending_products.head(8), truncate=truncate,
                            random_product_image_urls=random_product_image_urls,
                            random_price=random.choice(price))
 
-@app.route("/signup", methods=['POST','GET'])
+
+@app.route("/signup", methods=['POST', 'GET'])
 def signup():
-    if request.method=='POST':
+    if request.method == 'POST':
         username = request.form['username']
         email = request.form['email']
         password = request.form['password']
@@ -124,43 +135,53 @@ def signup():
         db.session.commit()
 
         # Create a list of random image URLs for each product
-        random_product_image_urls = [random.choice(random_image_urls) for _ in range(len(trending_products))]
+        random_product_image_urls = [random.choice(
+            random_image_urls) for _ in range(len(trending_products))]
         price = [40, 50, 60, 70, 100, 122, 106, 50, 30, 50]
         return render_template('index.html', trending_products=trending_products.head(8), truncate=truncate,
-                               random_product_image_urls=random_product_image_urls, random_price=random.choice(price),
+                               random_product_image_urls=random_product_image_urls, random_price=random.choice(
+                                   price),
                                signup_message='User signed up successfully!'
                                )
 
 # Route for signup page
+
+
 @app.route('/signin', methods=['POST', 'GET'])
 def signin():
     if request.method == 'POST':
         username = request.form['signinUsername']
         password = request.form['signinPassword']
-        new_signup = Signin(username=username,password=password)
+        new_signup = Signin(username=username, password=password)
         db.session.add(new_signup)
         db.session.commit()
 
         # Create a list of random image URLs for each product
-        random_product_image_urls = [random.choice(random_image_urls) for _ in range(len(trending_products))]
+        random_product_image_urls = [random.choice(
+            random_image_urls) for _ in range(len(trending_products))]
         price = [40, 50, 60, 70, 100, 122, 106, 50, 30, 50]
         return render_template('index.html', trending_products=trending_products.head(8), truncate=truncate,
-                               random_product_image_urls=random_product_image_urls, random_price=random.choice(price),
+                               random_product_image_urls=random_product_image_urls, random_price=random.choice(
+                                   price),
                                signup_message='User signed in successfully!'
                                )
+
+
 @app.route("/recommendations", methods=['POST', 'GET'])
 def recommendations():
     if request.method == 'POST':
         prod = request.form.get('prod')
         nbr = int(request.form.get('nbr'))
-        content_based_rec = content_based_recommendations(train_data, prod, top_n=nbr)
+        content_based_rec = content_based_recommendations(
+            train_data, prod, top_n=nbr)
 
         if content_based_rec.empty:
             message = "No recommendations available for this product."
             return render_template('main.html', message=message)
         else:
             # Create a list of random image URLs for each recommended product
-            random_product_image_urls = [random.choice(random_image_urls) for _ in range(len(trending_products))]
+            random_product_image_urls = [random.choice(
+                random_image_urls) for _ in range(len(trending_products))]
             print(content_based_rec)
             print(random_product_image_urls)
 
@@ -170,5 +191,5 @@ def recommendations():
                                    random_price=random.choice(price))
 
 
-if __name__=='__main__':
+if __name__ == '__main__':
     app.run(debug=True)
